@@ -8,9 +8,11 @@ $cartItem = function (array $c): void {
                     <div class="cart-item" data-pid="<?= $pid ?>">
                         <div>
                             <div class="name"><?= e($c['name']) ?></div>
-                            <div class="sub">
-                                <button type="button" class="price-edit" onclick="openPriceModal(<?= $pid ?>)" title="Adjust price">
-                                    <?php if (!empty($c['custom'])): ?><s class="was"><?= money($c['list_price']) ?></s> <?php endif; ?><?= money($c['price']) ?> × <?= (int)$c['qty'] ?> <?= e($c['unit']) ?> ✎
+                            <div class="sub"><?php if (!empty($c['custom'])): ?><s class="was"><?= money($c['list_price']) ?></s> <?php endif; ?><?= money($c['price']) ?> × <?= (int)$c['qty'] ?> <?= e($c['unit']) ?></div>
+                            <div class="disc-row">
+                                <button type="button" class="disc-btn<?= !empty($c['custom']) ? ' on' : '' ?>" onclick="openPriceModal(<?= $pid ?>)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                                    <?= !empty($c['custom']) ? 'Edit discount' : 'Discount' ?>
                                 </button>
                                 <?php if (!empty($c['custom'])): ?><span class="disc-chip">−<?= money(($c['list_price'] - $c['price']) * $c['qty']) ?></span><?php endif; ?>
                             </div>
@@ -61,9 +63,29 @@ $cartItem = function (array $c): void {
 .cart-item { display: grid; grid-template-columns: 1fr auto auto auto; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--divider); }
 .cart-item .name { font-size: 13px; font-weight: 600; }
 .cart-item .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-.price-edit { background: none; border: none; padding: 0; margin: 0; font: inherit; font-size: 11px; color: var(--cyan); cursor: pointer; text-align: left; }
-.price-edit .was { color: var(--muted); opacity: .8; }
-.disc-chip { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 6px; background: rgba(255,145,0,.15); color: var(--orange); font-size: 10px; font-weight: 800; }
+.pos-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; transition: transform .1s, filter .15s; }
+.pos-btn:active { transform: scale(.98); }
+.pos-btn:disabled { opacity: .45; cursor: not-allowed; }
+.pos-btn-primary { background: linear-gradient(135deg, var(--green), #00897B); color: #fff; box-shadow: 0 6px 16px rgba(0,200,83,.22); }
+.pos-btn-ghost { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); color: var(--text); }
+.pos-btn-warn { background: rgba(255,145,0,.12); border-color: rgba(255,145,0,.35); color: var(--orange); }
+.disc-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.disc-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(0,180,216,.35); background: rgba(0,180,216,.1); color: var(--cyan); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+.disc-btn.on { border-color: rgba(255,145,0,.4); background: rgba(255,145,0,.12); color: var(--orange); }
+.disc-btn svg { width: 12px; height: 12px; }
+.was { color: var(--muted); opacity: .8; }
+.disc-chip { display: inline-block; padding: 2px 7px; border-radius: 6px; background: rgba(255,145,0,.15); color: var(--orange); font-size: 10px; font-weight: 800; }
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
+.chip { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.chip:active, .chip.active { border-color: var(--cyan); background: rgba(0,180,216,.15); color: var(--cyan); }
+.seg { display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); }
+.seg button { padding: 10px 14px; background: transparent; border: none; color: var(--muted); font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+.seg button.active { background: rgba(0,180,216,.2); color: var(--cyan); }
+.co-sum { background: rgba(255,255,255,.04); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
+.co-sum .r { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding: 3px 0; }
+.co-sum .r b { color: var(--text); }
+.co-sum .r.t { border-top: 1px solid rgba(255,255,255,.1); margin-top: 6px; padding-top: 10px; font-size: 15px; color: var(--text); font-weight: 800; }
+.co-sum .r.t b { color: var(--green); font-size: 18px; }
 .qty-btn { width: 26px; height: 26px; border-radius: 7px; border: none; cursor: pointer; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; }
 .qty-btn.minus { background: rgba(255,23,68,.15); color: var(--red); }
 .qty-btn.plus  { background: rgba(0,200,83,.15); color: var(--green); }
@@ -328,10 +350,32 @@ $cartItem = function (array $c): void {
 <div class="modal-overlay" id="checkoutModal">
     <div class="modal-content">
         <h2 style="margin:0 0 6px;font-size:20px;font-weight:800">Checkout</h2>
-        <p style="color:var(--muted);font-size:13px;margin:0 0 20px">Total: <strong id="modalTotal" style="color:var(--green);font-size:16px"><?= money($cartTotal) ?></strong></p>
+        <div class="co-sum" style="margin-top:12px">
+            <div class="r"><span>Subtotal</span><b id="coSubtotal"><?= money($cartTotal) ?></b></div>
+            <div class="r" id="coDiscRow" style="display:none"><span>Discount</span><b id="coDiscount" style="color:var(--orange)"></b></div>
+            <div class="r t"><span>Total</span><b id="modalTotal"><?= money($cartTotal) ?></b></div>
+        </div>
 
-        <form method="post" action="<?= url('/pos/checkout') ?>" id="checkoutForm">
+        <form method="post" action="<?= url('/pos/checkout') ?>" id="checkoutForm" onsubmit="var b=document.getElementById('confirmBtn'); if (b.disabled) return false; b.disabled = true; b.textContent = 'Processing...';">
             <?= csrf_field() ?>
+
+            <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:10px">Discount on whole sale (optional)</label>
+            <input type="hidden" name="discount_mode" id="discountModeInput" value="amount">
+            <div style="display:flex;gap:10px;align-items:center">
+                <div class="seg" id="discSeg">
+                    <button type="button" class="active" data-mode="amount" onclick="setDiscMode('amount')">TZS</button>
+                    <button type="button" data-mode="percent" onclick="setDiscMode('percent')">%</button>
+                </div>
+                <input type="number" name="discount_value" id="discountValueInput" min="0" step="0.01" inputmode="decimal" placeholder="0" oninput="updateCheckoutTotals()"
+                       style="flex:1;min-width:0;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#fff;font-family:inherit;font-size:16px;font-weight:700">
+            </div>
+            <div class="chip-row" style="margin-top:10px">
+                <button type="button" class="chip" onclick="coChip(5)">5%</button>
+                <button type="button" class="chip" onclick="coChip(10)">10%</button>
+                <button type="button" class="chip" onclick="coChip(15)">15%</button>
+                <button type="button" class="chip" onclick="coChip(0)">None</button>
+            </div>
+            <div id="coDiscHint" style="font-size:12px;color:var(--muted);min-height:16px;margin:2px 0 18px"></div>
 
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:10px">Payment Method</label>
             <div class="payment-grid" id="paymentGrid">
@@ -360,30 +404,37 @@ $cartItem = function (array $c): void {
             </div>
 
             <div style="display:flex;gap:10px;margin-top:20px">
-                <button type="button" onclick="closeCheckout()" class="btn" style="flex:1;background:rgba(255,255,255,.05);color:var(--text)">Cancel</button>
-                <button type="submit" class="btn btn-primary" style="flex:2">Confirm Payment</button>
+                <button type="button" onclick="closeCheckout()" class="pos-btn pos-btn-ghost" style="flex:1">Cancel</button>
+                <button type="submit" id="confirmBtn" class="pos-btn pos-btn-primary" style="flex:2">Confirm Payment</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- ============ ADJUST PRICE MODAL ============ -->
+<!-- ============ ITEM DISCOUNT MODAL ============ -->
 <div class="modal-overlay" id="priceModal" style="z-index:1001">
     <div class="modal-content">
-        <h2 style="margin:0 0 4px;font-size:18px;font-weight:800" id="priceModalName">Adjust price</h2>
-        <p style="color:var(--muted);font-size:12px;margin:0 0 16px">
+        <h2 style="margin:0 0 2px;font-size:19px;font-weight:800">Discount</h2>
+        <div id="priceModalName" style="font-size:13px;font-weight:700;color:var(--cyan);margin-bottom:6px"></div>
+        <p style="color:var(--muted);font-size:12px;margin:0">
             Normal price <b id="priceModalList" style="color:var(--text)"></b>
             · Lowest allowed <b id="priceModalMin" style="color:var(--text)"></b>
         </p>
-        <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">New price per unit (TZS)</label>
+        <div class="chip-row" id="priceChips">
+            <button type="button" class="chip" onclick="priceChip(5)">5%</button>
+            <button type="button" class="chip" onclick="priceChip(10)">10%</button>
+            <button type="button" class="chip" onclick="priceChip(15)">15%</button>
+            <button type="button" class="chip" onclick="priceChip(20)">20%</button>
+        </div>
+        <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin:14px 0 8px">Price per unit after discount (TZS)</label>
         <input type="number" id="priceInput" min="0" step="0.01" inputmode="decimal" oninput="onPriceInput()"
-               style="width:100%;padding:14px;background:#0A1929;border:1px solid rgba(255,255,255,.12);border-radius:12px;color:#fff;font-family:inherit;font-size:22px;font-weight:800">
+               style="width:100%;padding:14px;background:#0A1929;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-family:inherit;font-size:22px;font-weight:800">
         <div id="priceModalInfo" style="font-size:12px;color:var(--muted);margin-top:10px;min-height:18px"></div>
-        <div id="priceModalError" style="font-size:12px;color:var(--red);margin-top:6px;min-height:16px;font-weight:600"></div>
+        <div id="priceModalError" style="font-size:12px;color:var(--red);margin-top:4px;min-height:16px;font-weight:600"></div>
         <div style="display:flex;gap:10px;margin-top:14px">
-            <button type="button" onclick="closePriceModal()" class="btn" style="flex:1;background:rgba(255,255,255,.05);color:var(--text)">Cancel</button>
-            <button type="button" onclick="resetPrice()" class="btn" style="flex:1;background:rgba(255,145,0,.12);color:var(--orange)">Reset</button>
-            <button type="button" onclick="applyPrice()" class="btn btn-primary" style="flex:2">Apply</button>
+            <button type="button" onclick="closePriceModal()" class="pos-btn pos-btn-ghost" style="flex:1">Cancel</button>
+            <button type="button" onclick="resetPrice()" class="pos-btn pos-btn-warn" style="flex:1.2">Remove</button>
+            <button type="button" onclick="applyPrice()" class="pos-btn pos-btn-primary" style="flex:1.6">Apply</button>
         </div>
     </div>
 </div>
@@ -490,11 +541,16 @@ async function clearCart() {
     renderCart(json.cart || [], 0);
 }
 
+const TAG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>';
 function cartItemHtml(c) {
     const was = c.custom ? '<s class="was">' + money(c.list_price) + '</s> ' : '';
     const chip = c.custom ? '<span class="disc-chip">−' + money((c.list_price - c.price) * c.qty) + '</span>' : '';
     return `<div class="cart-item" data-pid="${c.product_id}">
-            <div><div class="name">${escapeHtml(c.name)}</div><div class="sub"><button type="button" class="price-edit" onclick="openPriceModal(${c.product_id})" title="Adjust price">${was}${money(c.price)} × ${c.qty} ${escapeHtml(c.unit)} ✎</button>${chip}</div></div>
+            <div>
+                <div class="name">${escapeHtml(c.name)}</div>
+                <div class="sub">${was}${money(c.price)} × ${c.qty} ${escapeHtml(c.unit)}</div>
+                <div class="disc-row"><button type="button" class="disc-btn${c.custom ? ' on' : ''}" onclick="openPriceModal(${c.product_id})">${TAG_ICON}${c.custom ? 'Edit discount' : 'Discount'}</button>${chip}</div>
+            </div>
             <button class="qty-btn minus" onclick="updateQty(${c.product_id}, ${c.qty - 1})">−</button>
             <div class="qty-display">${c.qty}</div>
             <button class="qty-btn plus" onclick="updateQty(${c.product_id}, ${c.qty + 1})">+</button>
@@ -553,6 +609,7 @@ function renderCart(cart, count) {
     mobileTotal.textContent = totalStr;
     mobileSheetTotal.textContent = totalStr;
     modalTotal.textContent = totalStr;
+    if (typeof updateCheckoutTotals === 'function') updateCheckoutTotals();
 }
 
 // ============ MOBILE SHEET ============
@@ -562,6 +619,9 @@ function closeMobileCart() { document.getElementById('mobileCartSheet').classLis
 // ============ CHECKOUT ============
 function openCheckout() {
     closeMobileCart();
+    document.getElementById('discountValueInput').value = '';
+    const btn = document.getElementById('confirmBtn'); btn.disabled = false; btn.textContent = 'Confirm Payment';
+    setDiscMode('amount');
     document.getElementById('checkoutModal').classList.add('show');
 }
 function closeCheckout() { document.getElementById('checkoutModal').classList.remove('show'); }
@@ -575,7 +635,7 @@ function selectPayment(btn) {
     document.getElementById('creditFields').style.display = (method === 'CREDIT') ? 'block' : 'none';
 }
 
-// ============ ADJUST PRICE ============
+// ============ ITEM DISCOUNT ============
 let priceTarget = null;
 function openPriceModal(pid) {
     const c = (window.CART || []).find(x => x.product_id === pid);
@@ -592,17 +652,26 @@ function openPriceModal(pid) {
     setTimeout(() => { input.focus(); input.select(); }, 50);
 }
 function closePriceModal() { document.getElementById('priceModal').classList.remove('show'); priceTarget = null; }
-function onPriceInput() {
+function priceChip(pct) {
+    if (!priceTarget) return;
+    let v = Math.round(priceTarget.list_price * (1 - pct / 100) * 100) / 100;
+    const err = document.getElementById('priceModalError');
+    if (v < priceTarget.min_price) { v = priceTarget.min_price; err.textContent = pct + '% goes below your lowest allowed price.'; }
+    else { err.textContent = ''; }
+    document.getElementById('priceInput').value = v;
+    onPriceInput(true);
+}
+function onPriceInput(keepError) {
     if (!priceTarget) return;
     const v = parseFloat(document.getElementById('priceInput').value);
     const info = document.getElementById('priceModalInfo');
-    document.getElementById('priceModalError').textContent = '';
+    if (keepError !== true) document.getElementById('priceModalError').textContent = '';
     if (!(v > 0)) { info.textContent = ''; return; }
     const off = priceTarget.list_price - v;
     if (off > 0.004) {
         info.textContent = 'Discount ' + money(off) + ' per unit (' + (off / priceTarget.list_price * 100).toFixed(1) + '%) · line total ' + money(v * priceTarget.qty);
     } else {
-        info.textContent = 'Line total ' + money(v * priceTarget.qty);
+        info.textContent = 'No discount · line total ' + money(v * priceTarget.qty);
     }
 }
 async function applyPrice() {
@@ -612,7 +681,7 @@ async function applyPrice() {
     if (json.error) { document.getElementById('priceModalError').textContent = json.error; return; }
     renderCart(json.cart, json.count);
     closePriceModal();
-    showToast('Price updated', 'success');
+    showToast('Discount applied', 'success');
 }
 async function resetPrice() {
     if (!priceTarget) return;
@@ -620,7 +689,47 @@ async function resetPrice() {
     if (json.error) { document.getElementById('priceModalError').textContent = json.error; return; }
     renderCart(json.cart, json.count);
     closePriceModal();
-    showToast('Price reset to normal', 'info');
+    showToast('Discount removed', 'info');
+}
+
+// ============ WHOLE-SALE DISCOUNT (CHECKOUT) ============
+let coMode = 'amount';
+function cartSubtotal() { return (window.CART || []).reduce((s, c) => s + c.line_total, 0); }
+function maxSaleDiscount() {
+    const S = cartSubtotal(); if (S <= 0) return 0;
+    let ratio = 0;
+    for (const c of window.CART) ratio = Math.max(ratio, (c.min_price * c.qty) / c.line_total);
+    return Math.max(0, Math.floor(S * (1 - ratio)));
+}
+function setDiscMode(m) {
+    coMode = m;
+    document.getElementById('discountModeInput').value = m;
+    document.querySelectorAll('#discSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    updateCheckoutTotals();
+}
+function coChip(pct) {
+    const input = document.getElementById('discountValueInput');
+    if (pct === 0) { input.value = ''; setDiscMode('amount'); return; }
+    coMode = 'percent'; input.value = pct; setDiscMode('percent');
+}
+function updateCheckoutTotals() {
+    const S = cartSubtotal();
+    const raw = document.getElementById('discountValueInput').value;
+    const val = parseFloat(raw) || 0;
+    let d = coMode === 'percent' ? Math.round(S * val) / 100 : val;
+    const max = maxSaleDiscount();
+    const hint = document.getElementById('coDiscHint');
+    const btn = document.getElementById('confirmBtn');
+    let bad = false;
+    if (val < 0 || (coMode === 'percent' && val > 100)) { hint.textContent = 'Enter a valid discount.'; hint.style.color = 'var(--red)'; bad = true; }
+    else if (d > max + 0.004) { hint.textContent = 'Too much. The most you can give on this sale is ' + money(max) + '.'; hint.style.color = 'var(--red)'; bad = true; }
+    else { hint.textContent = 'Most you can give on this sale: ' + money(max); hint.style.color = 'var(--muted)'; }
+    if (bad) d = 0;
+    document.getElementById('coSubtotal').textContent = money(S);
+    document.getElementById('coDiscRow').style.display = d > 0 ? 'flex' : 'none';
+    document.getElementById('coDiscount').textContent = '−' + money(d);
+    document.getElementById('modalTotal').textContent = money(S - d);
+    btn.disabled = bad;
 }
 
 function showToast(msg, type = 'info') {

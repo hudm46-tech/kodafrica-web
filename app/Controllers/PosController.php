@@ -197,7 +197,17 @@ final class PosController
         $customerName  = trim($_POST['customer_name'] ?? '');
         $customerPhone = trim($_POST['customer_phone'] ?? '');
         $paymentRef    = trim($_POST['payment_reference'] ?? '');
-        $discount      = (float)($_POST['discount'] ?? 0);
+        $discountMode  = ($_POST['discount_mode'] ?? 'amount') === 'percent' ? 'percent' : 'amount';
+        $discountRaw   = trim((string)($_POST['discount_value'] ?? ''));
+        if ($discountRaw !== '' && (!is_numeric($discountRaw) || (float)$discountRaw < 0)) {
+            Flash::error('Enter a valid discount.');
+            redirect('/pos');
+        }
+        $discountValue = $discountRaw === '' ? 0.0 : (float)$discountRaw;
+        if ($discountMode === 'percent' && $discountValue > 100) {
+            Flash::error('Discount cannot be more than 100%.');
+            redirect('/pos');
+        }
 
         // For CREDIT, require customer name
         if ($paymentMethod === 'CREDIT' && $customerName === '') {
@@ -211,10 +221,12 @@ final class PosController
         try {
             Database::begin();
 
-            $totalItems = 0;
-            $totalAmount = 0.0;
+            $totalItems  = 0;
+            $subtotal    = 0.0;
             $saleGroupTs = date('Y-m-d H:i:s');
+            $lines       = [];
 
+            // 1) Lock products, check stock and the (per-item) price rules
             foreach ($cart as $productId => $qty) {
                 $product = Database::first("SELECT * FROM products WHERE product_id = ? AND branch_id = ? FOR UPDATE", [$productId, $branchId]);
                 if (!$product) {
@@ -224,15 +236,53 @@ final class PosController
                     throw new \RuntimeException("Insufficient stock for {$product['name']}. Available: {$product['quantity']}.");
                 }
 
-                $sellingPrice  = (float)$product['selling_price'];      // normal (list) price
-                $purchasePrice = (float)$product['purchase_price'];
-                $unitPrice     = $this->effectivePrice($product);       // price actually charged
+                $sellingPrice = (float)$product['selling_price'];       // normal (list) price
+                $unitPrice    = $this->effectivePrice($product);        // price after item discount
                 if ($unitPrice < $this->minPrice($product) - 0.004) {
                     throw new \RuntimeException("The price for {$product['name']} is below the lowest allowed (" . money($this->minPrice($product)) . "). Please adjust it.");
                 }
-                $lineTotal     = round($unitPrice * $qty, 2);
-                $lineDiscount  = round(($sellingPrice - $unitPrice) * $qty, 2);
+                $lineTotal = round($unitPrice * $qty, 2);
+                $lines[] = [
+                    'pid' => (int)$productId, 'qty' => (int)$qty, 'product' => $product,
+                    'list' => $sellingPrice, 'cost' => (float)$product['purchase_price'],
+                    'total' => $lineTotal, 'disc' => round(($sellingPrice - $unitPrice) * $qty, 2),
+                ];
+                $subtotal   += $lineTotal;
+                $totalItems += $qty;
+            }
 
+            // 2) Whole-sale discount, spread over the lines in proportion to their value
+            $saleDiscount = 0.0;
+            if ($discountValue > 0) {
+                $saleDiscount = $discountMode === 'percent'
+                    ? round($subtotal * $discountValue / 100, 2)
+                    : round($discountValue, 2);
+
+                $ratio = 0.0;                                           // biggest "cost share" of any line
+                foreach ($lines as $ln) {
+                    $ratio = max($ratio, ($this->minPrice($ln['product']) * $ln['qty']) / max($ln['total'], 0.01));
+                }
+                $maxDiscount = floor($subtotal * (1 - $ratio));
+                if ($saleDiscount > $subtotal - 0.01 || $saleDiscount > $maxDiscount + 0.004) {
+                    throw new \RuntimeException('Discount is too large. The most you can give on this sale is ' . money(max(0, $maxDiscount)) . '.');
+                }
+            }
+            $allocated = 0.0;
+            $n = count($lines);
+            foreach ($lines as $i => $ln) {
+                $alloc = ($i === $n - 1)
+                    ? round($saleDiscount - $allocated, 2)
+                    : round($saleDiscount * $ln['total'] / max($subtotal, 0.01), 2);
+                $allocated += $alloc;
+                $lines[$i]['alloc'] = $alloc;
+                $lines[$i]['final'] = round($ln['total'] - $alloc, 2);
+                if ($lines[$i]['final'] / $ln['qty'] < $this->minPrice($ln['product']) - 0.004) {
+                    throw new \RuntimeException("Discount is too large for {$ln['product']['name']}. Please reduce it.");
+                }
+            }
+
+            // 3) Save the sale lines and take the stock
+            foreach ($lines as $ln) {
                 Database::insert(
                     "INSERT INTO sales (branch_id, employee_id, product_id, product_name, quantity_sold,
                                         purchase_price_at_sale, selling_price_at_sale, discount, total_amount,
@@ -240,8 +290,8 @@ final class PosController
                                         is_paid, receipt_type, sale_date, last_updated)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     [
-                        $branchId, $userId, $productId, $product['name'], $qty,
-                        $purchasePrice, $sellingPrice, $lineDiscount, $lineTotal,
+                        $branchId, $userId, $ln['pid'], $ln['product']['name'], $ln['qty'],
+                        $ln['cost'], $ln['list'], round($ln['disc'] + $ln['alloc'], 2), $ln['final'],
                         $paymentMethod, $paymentRef ?: null, $customerPhone ?: null, $customerName ?: null,
                         $paymentMethod === 'CREDIT' ? 0 : 1,
                         'NORMAL',
@@ -249,26 +299,12 @@ final class PosController
                         now(),
                     ]
                 );
-
-                // Decrement stock
                 Database::execute(
                     "UPDATE products SET quantity = quantity - ?, last_updated = ? WHERE product_id = ?",
-                    [$qty, now(), $productId]
-                );
-
-                $totalItems += $qty;
-                $totalAmount += $lineTotal;
-            }
-
-            // Apply cart-level discount (proportional)
-            if ($discount > 0 && $totalAmount > 0) {
-                $discountPerItem = $discount / $totalItems;
-                Database::execute(
-                    "UPDATE sales SET discount = discount + (quantity_sold * ?), total_amount = total_amount - (quantity_sold * ?)
-                     WHERE branch_id = ? AND sale_date = ? AND employee_id = ?",
-                    [$discountPerItem, $discountPerItem, $branchId, $saleGroupTs, $userId]
+                    [$ln['qty'], now(), $ln['pid']]
                 );
             }
+            $totalAmount = round($subtotal - $saleDiscount, 2);
 
             Database::commit();
             $_SESSION['cart'] = [];
