@@ -7,6 +7,7 @@ use App\Core\Database;
 use App\Core\Flash;
 use App\Core\Validator;
 use App\Models\SalaryPayment;
+use App\Models\Expense;
 use App\Models\User;
 use App\Models\Branch;
 
@@ -115,7 +116,9 @@ final class SalaryController
             redirect('/salaries/create');
         }
 
-        SalaryPayment::create([
+        Database::begin();
+        try {
+        $paymentId = SalaryPayment::create([
             'employee_id'     => $employeeId,
             'branch_id'       => $branchId,
             'payment_type'    => $type,
@@ -134,6 +137,22 @@ final class SalaryController
             'payment_reference' => trim($_POST['payment_reference'] ?? ''),
             'notes'           => trim($_POST['notes'] ?? ''),
         ]);
+
+        // Salary is a business cost: record it as an expense too (linked by the note) so profit reports include it.
+        Expense::create([
+            'branch_id'    => $branchId,
+            'category'     => Expense::categoryForPayment($type),
+            'description'  => SalaryPayment::TYPES[$type] . ' - ' . $employee['full_name'] . ' (' . $month . ' ' . $year . ')',
+            'amount'       => $amountPaid,
+            'expense_date' => now(),
+            'notes'        => 'SALARY_PAYMENT:' . $paymentId,
+        ]);
+        Database::commit();
+        } catch (\Throwable $e) {
+            Database::rollback();
+            Flash::error('Could not record the payment: ' . $e->getMessage());
+            redirect('/salaries/create');
+        }
 
         Flash::success('Payment recorded: ' . money($amountPaid) . ' to ' . $employee['full_name']);
         redirect('/salaries?month=' . urlencode($month) . '&year=' . $year);
@@ -172,6 +191,7 @@ final class SalaryController
             redirect('/salaries');
         }
         SalaryPayment::delete($id);
+        Database::execute("DELETE FROM expenses WHERE branch_id = ? AND notes = ?", [auth_branch(), 'SALARY_PAYMENT:' . $id]);
         Flash::success('Payment deleted.');
         redirect('/salaries?month=' . urlencode($payment['period_month']) . '&year=' . $payment['period_year']);
     }

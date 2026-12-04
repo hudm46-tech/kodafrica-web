@@ -43,7 +43,7 @@
         <div style="width:44px;height:44px;border-radius:11px;background:rgba(255,145,0,.15);color:var(--orange);display:flex;align-items:center;justify-content:center;margin-bottom:14px">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
         </div>
-        <div style="font-size:15px;font-weight:700;margin-bottom:4px">Expense Report</div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px">Expenses &amp; Receipts</div>
         <div style="font-size:12px;color:var(--muted)">Category breakdown, daily totals, trend</div>
     </a>
 

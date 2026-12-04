@@ -48,3 +48,15 @@
         <span style="font-size:24px;font-weight:800;color:<?= $netProfit >= 0 ? 'var(--green)' : 'var(--red)' ?>"><?= money($netProfit) ?></span>
     </div>
 </div>
+
+<?php if (!empty($purchases) && $purchases['count'] > 0): ?>
+<div class="card" style="margin-top:16px;padding:14px 16px">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+        <div>
+            <div style="font-size:13px;font-weight:700">Stock purchases in this period (memo)</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px"><?= (int)$purchases['count'] ?> purchase<?= $purchases['count'] === 1 ? '' : 's' ?> · not deducted above, because the cost of stock counts when it is sold</div>
+        </div>
+        <div style="font-weight:800;color:var(--orange)"><?= money($purchases['total']) ?></div>
+    </div>
+</div>
+<?php endif; ?>

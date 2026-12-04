@@ -52,7 +52,7 @@ $currentEfdNum   = $isEdit ? ($expense['efd_receipt_number'] ?? '') : old('efd_r
             <?php $isImg = preg_match('/\.(jpe?g|png|webp)$/i', $currentReceipt); ?>
             <div style="margin-bottom:10px;padding:12px;background:#0A1929;border:1px solid rgba(255,255,255,.08);border-radius:12px;display:flex;align-items:center;gap:12px">
                 <?php if ($isImg): ?>
-                    <img src="<?= url('/uploads/' . $currentReceipt) ?>" alt="Receipt" style="width:48px;height:48px;object-fit:cover;border-radius:8px">
+                    <img src="<?= receipt_url($currentReceipt) ?>" alt="Receipt" style="width:48px;height:48px;object-fit:cover;border-radius:8px">
                 <?php else: ?>
                     <div style="width:48px;height:48px;border-radius:8px;background:rgba(255,23,68,.15);color:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -62,7 +62,7 @@ $currentEfdNum   = $isEdit ? ($expense['efd_receipt_number'] ?? '') : old('efd_r
                     <div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><?= e(basename($currentReceipt)) ?></div>
                     <div style="font-size:10px;color:var(--muted);margin-top:2px">Attached</div>
                 </div>
-                <a href="<?= url('/uploads/' . $currentReceipt) ?>" target="_blank" style="font-size:11px;color:var(--cyan);font-weight:600">View</a>
+                <a href="<?= receipt_url($currentReceipt) ?>" target="_blank" style="font-size:11px;color:var(--cyan);font-weight:600">View</a>
             </div>
         <?php endif; ?>
 

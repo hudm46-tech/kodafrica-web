@@ -78,6 +78,43 @@ final class Expense extends BaseModel
         return self::allCategories()[$key]['group'] ?? 'OTHER';
     }
 
+    /** Categories that must always appear in the "EFD only" report, even with no receipt. */
+    public const REQUIRED_EFD_CATEGORIES = [
+        'UTILITY_ELECTRICITY' => 'Umeme',
+        'UTILITY_WATER'       => 'Maji',
+        'GOV_LICENSE'         => 'Leseni',
+        'UTILITY_GARBAGE'     => 'Taka',
+    ];
+
+    /** Expense category used when a salary payment is recorded. */
+    public static function categoryForPayment(string $type): string
+    {
+        return match ($type) {
+            'POSHO'    => 'STAFF_POSHO',
+            'OVERTIME' => 'STAFF_OVERTIME',
+            'ADVANCE'  => 'STAFF_ADVANCE',
+            'NSSF'     => 'STAFF_NSSF',
+            default    => 'STAFF_SALARY',
+        };
+    }
+
+    /** Rows for the expense report. $view = 'all' or 'efd'. */
+    public static function reportRows(int $branchId, string $fromDt, string $toDt, string $view): array
+    {
+        $sql = "SELECT e.*, emp.full_name AS employee_name
+                FROM expenses e
+                LEFT JOIN employees emp ON emp.employee_id = e.employee_id
+                WHERE e.branch_id = ? AND e.expense_date BETWEEN ? AND ?";
+        $params = [$branchId, $fromDt, $toDt];
+        if ($view === 'efd') {
+            $keys = array_keys(self::REQUIRED_EFD_CATEGORIES);
+            $sql .= " AND (e.has_efd_receipt = 1 OR e.category IN (" . implode(',', array_fill(0, count($keys), '?')) . "))";
+            array_push($params, ...$keys);
+        }
+        $sql .= " ORDER BY e.category ASC, e.expense_date DESC, e.expense_id DESC";
+        return Database::select($sql, $params);
+    }
+
     // ---- Queries ----
     public static function listByBranch(int $branchId, ?string $from = null, ?string $to = null, ?string $group = null, ?string $efdFilter = null): array
     {

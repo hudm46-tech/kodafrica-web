@@ -118,3 +118,12 @@ if (!function_exists('csrf_token_safe')) {
         return \App\Core\Csrf::token();
     }
 }
+
+if (!function_exists('receipt_url')) {
+    /** URL of a stored receipt: "db:ID" lives in the database, anything else is an old file on disk. */
+    function receipt_url(?string $path): string {
+        if (!$path) return '';
+        if (str_starts_with($path, 'db:')) return url('/files/receipt/' . (int)substr($path, 3));
+        return url('/uploads/' . $path);
+    }
+}

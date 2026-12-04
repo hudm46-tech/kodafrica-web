@@ -8,6 +8,7 @@ use App\Models\Sale;
 use App\Models\Expense;
 use App\Models\Product;
 use App\Models\SalaryPayment;
+use App\Models\Purchase;
 
 final class ReportController
 {
@@ -146,34 +147,130 @@ final class ReportController
     {
         if (!Auth::check()) redirect('/login');
         $branchId = auth_branch();
-        $from = $_GET['from'] ?? date('Y-m-01');
-        $to   = $_GET['to']   ?? date('Y-m-d');
-
+        [$from, $to] = $this->dateRange();
+        $view = ($_GET['view'] ?? 'all') === 'efd' ? 'efd' : 'all';
         $fromDt = "$from 00:00:00";
         $toDt   = "$to 23:59:59";
 
-        $groups = Expense::byGroup($branchId, $fromDt, $toDt);
-        $total  = Expense::sumBetween($branchId, $fromDt, $toDt);
+        $rows = $this->withReceiptInfo($branchId, Expense::reportRows($branchId, $fromDt, $toDt, $view));
 
-        $daily = Database::select(
-            "SELECT DATE(expense_date) AS day, COUNT(*) AS entries, SUM(amount) AS total
-             FROM expenses
-             WHERE branch_id = ? AND expense_date BETWEEN ? AND ?
-             GROUP BY DATE(expense_date)
-             ORDER BY day DESC",
-            [$branchId, $fromDt, $toDt]
-        );
+        // One block per expense category, each with its own total
+        $groups = [];
+        foreach ($rows as $r) {
+            $k = $r['category'];
+            $groups[$k] ??= ['key' => $k, 'label' => Expense::categoryLabel($k), 'total' => 0.0, 'count' => 0, 'rows' => []];
+            $groups[$k]['total'] += (float)$r['amount'];
+            $groups[$k]['count']++;
+            $groups[$k]['rows'][] = $r;
+        }
+        if ($view === 'efd') {                       // Umeme, Maji, Leseni, Taka are always listed
+            foreach (Expense::REQUIRED_EFD_CATEGORIES as $k => $sw) {
+                $groups[$k] ??= ['key' => $k, 'label' => Expense::categoryLabel($k), 'total' => 0.0, 'count' => 0, 'rows' => []];
+            }
+        }
+        foreach ($groups as $k => $g) {
+            $groups[$k]['swahili'] = Expense::REQUIRED_EFD_CATEGORIES[$k] ?? '';
+            $groups[$k]['required'] = isset(Expense::REQUIRED_EFD_CATEGORIES[$k]);
+        }
+        $order = array_keys(Expense::REQUIRED_EFD_CATEGORIES);
+        uasort($groups, function ($a, $b) use ($view, $order) {
+            if ($view === 'efd') {
+                $ia = array_search($a['key'], $order, true); $ib = array_search($b['key'], $order, true);
+                if ($ia !== false || $ib !== false) return ($ia === false ? 99 : $ia) <=> ($ib === false ? 99 : $ib);
+            }
+            return $b['total'] <=> $a['total'];
+        });
+
+        $total = 0.0; $withEfd = 0.0; $withoutEfd = 0.0; $receiptCount = 0;
+        foreach ($rows as $r) {
+            $total += (float)$r['amount'];
+            if ((int)$r['has_efd_receipt'] === 1) $withEfd += (float)$r['amount']; else $withoutEfd += (float)$r['amount'];
+            if (in_array($r['rc_kind'], ['image', 'pdf'], true)) $receiptCount++;
+        }
 
         view('reports/expenses', [
-            'layout'  => 'app',
+            'layout'    => 'app',
             'pageTitle' => 'Expense Report',
-            'user'    => Auth::user(),
-            'from'    => $from,
-            'to'      => $to,
-            'groups'  => $groups,
-            'total'   => $total,
-            'daily'   => $daily,
+            'user'      => Auth::user(),
+            'from' => $from, 'to' => $to, 'view' => $view,
+            'groups'    => $groups,
+            'total'     => $total, 'withEfd' => $withEfd, 'withoutEfd' => $withoutEfd,
+            'entryCount'   => count($rows),
+            'receiptCount' => $receiptCount,
+            'sales'     => Sale::sumBetween($branchId, $fromDt, $toDt),
+            'purchases' => Purchase::totalBetween($branchId, $from, $to),
         ]);
+    }
+
+    // ---------- GET /reports/expenses/receipts : printable page with every uploaded receipt ----------
+    public function expenseReceipts(): void
+    {
+        if (!Auth::check()) redirect('/login');
+        $branchId = auth_branch();
+        [$from, $to] = $this->dateRange();
+        $view = ($_GET['view'] ?? 'all') === 'efd' ? 'efd' : 'all';
+        $category = trim((string)($_GET['category'] ?? ''));
+
+        $rows = Expense::reportRows($branchId, "$from 00:00:00", "$to 23:59:59", $view);
+        if ($category !== '') $rows = array_values(array_filter($rows, fn($r) => $r['category'] === $category));
+        $rows = $this->withReceiptInfo($branchId, $rows);
+
+        $printable = array_values(array_filter($rows, fn($r) => in_array($r['rc_kind'], ['image', 'pdf'], true)));
+        $missing   = count(array_filter($rows, fn($r) => $r['rc_kind'] === 'missing'));
+
+        view('reports/expense_receipts', [
+            'layout'    => 'print',
+            'pageTitle' => 'Expense receipts',
+            'from' => $from, 'to' => $to, 'view' => $view,
+            'categoryLabel' => $category !== '' ? Expense::categoryLabel($category) : '',
+            'receipts'  => $printable,
+            'missing'   => $missing,
+            'noReceipt' => count($rows) - count($printable) - $missing,
+        ]);
+    }
+
+    /** Validated ?from & ?to (YYYY-MM-DD); defaults to the 1st of this month .. today. */
+    private function dateRange(): array
+    {
+        $from = (string)($_GET['from'] ?? '');
+        $to   = (string)($_GET['to'] ?? '');
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) $from = date('Y-m-01');
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $to))   $to   = date('Y-m-d');
+        if ($from > $to) [$from, $to] = [$to, $from];
+        return [$from, $to];
+    }
+
+    /** Adds rc_kind (none|image|pdf|missing) and rc_url to each expense row. */
+    private function withReceiptInfo(int $branchId, array $rows): array
+    {
+        $ids = [];
+        foreach ($rows as $r) {
+            $p = (string)($r['receipt_image_path'] ?? '');
+            if (str_starts_with($p, 'db:')) $ids[(int)substr($p, 3)] = true;
+        }
+        $mimes = [];
+        if ($ids) {
+            $in = implode(',', array_fill(0, count($ids), '?'));
+            foreach (Database::select("SELECT file_id, mime FROM expense_files WHERE branch_id = ? AND file_id IN ($in)", [$branchId, ...array_keys($ids)]) as $f) {
+                $mimes[(int)$f['file_id']] = $f['mime'];
+            }
+        }
+        foreach ($rows as $i => $r) {
+            $p = (string)($r['receipt_image_path'] ?? '');
+            $kind = 'none';
+            if ($p !== '') {
+                if (str_starts_with($p, 'db:')) {
+                    $fid = (int)substr($p, 3);
+                    $kind = isset($mimes[$fid]) ? ($mimes[$fid] === 'application/pdf' ? 'pdf' : 'image') : 'missing';
+                } else {                                   // old file on disk (lost if the server was restarted)
+                    $full = dirname(__DIR__, 2) . '/public/uploads/' . $p;
+                    $kind = is_file($full) ? (strtolower(pathinfo($p, PATHINFO_EXTENSION)) === 'pdf' ? 'pdf' : 'image') : 'missing';
+                }
+            }
+            $rows[$i]['rc_kind'] = $kind;
+            $rows[$i]['rc_url']  = in_array($kind, ['image', 'pdf'], true) ? receipt_url($p) : '';
+        }
+        return $rows;
     }
 
     // ---------- GET /reports/top-products ----------
@@ -190,7 +287,7 @@ final class ReportController
             "SELECT product_name,
                     SUM(quantity_sold) AS qty,
                     SUM(total_amount) AS revenue,
-                    SUM((selling_price_at_sale - purchase_price_at_sale) * quantity_sold) AS profit,
+                    SUM((selling_price_at_sale - purchase_price_at_sale) * quantity_sold - discount) AS profit,
                     COUNT(*) AS times_sold
              FROM sales
              WHERE branch_id = ? AND sale_date BETWEEN ? AND ?
@@ -229,7 +326,7 @@ final class ReportController
         $staffExpenses = Database::select(
             "SELECT category, SUM(amount) AS total, COUNT(*) AS cnt
              FROM expenses
-             WHERE branch_id = ? AND category LIKE 'STAFF%' AND expense_date BETWEEN ? AND ?
+             WHERE branch_id = ? AND category LIKE 'STAFF%' AND (notes IS NULL OR notes NOT LIKE 'SALARY_PAYMENT:%') AND expense_date BETWEEN ? AND ?
              GROUP BY category ORDER BY total DESC",
             [$branchId, "$fromDate 00:00:00", "$toDate 23:59:59"]
         );
@@ -289,6 +386,7 @@ final class ReportController
             'expensesByGroup' => $expensesByGroup,
             'totalExpenses' => $totalExpenses,
             'netProfit' => $netProfit,
+            'purchases' => Purchase::totalBetween($branchId, substr($fromDt, 0, 10), substr($toDt, 0, 10)),
         ]);
     }
 

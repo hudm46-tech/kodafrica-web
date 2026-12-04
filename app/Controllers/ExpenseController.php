@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Auth;
+use App\Core\Database;
 use App\Core\Flash;
 use App\Core\Validator;
 use App\Models\Expense;
@@ -167,7 +168,7 @@ final class ExpenseController
 
         Expense::update($id, $data);
         if ($newPath !== null) {
-            \App\Core\Database::execute(
+            Database::execute(
                 "UPDATE expenses SET receipt_image_path = ? WHERE expense_id = ?",
                 [$newPath, $id]
             );
@@ -218,90 +219,101 @@ final class ExpenseController
 
     private function handleReceipt(?string $existingPath): string|false|null
     {
+        $file = null;
         if (isset($_FILES['camera_image']) && $_FILES['camera_image']['error'] !== UPLOAD_ERR_NO_FILE) {
-            return $this->processCameraImage($_FILES['camera_image'], $existingPath);
+            $file = $_FILES['camera_image'];
+        } elseif (isset($_FILES['receipt']) && $_FILES['receipt']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $file = $_FILES['receipt'];
         }
-        if (isset($_FILES['receipt']) && $_FILES['receipt']['error'] !== UPLOAD_ERR_NO_FILE) {
-            return $this->processFile($_FILES['receipt'], $existingPath);
-        }
-        return null;
+        return $file === null ? null : $this->storeReceipt($file, $existingPath);
     }
 
-    private function processCameraImage(array $file, ?string $existingPath): string|false
+    /** Save a receipt (photo or PDF) in the database and return "db:ID". */
+    private function storeReceipt(array $file, ?string $existingPath): string|false
     {
-        if ($file['error'] !== UPLOAD_ERR_OK) { Flash::error('Camera capture failed.'); return false; }
-        if ($file['size'] > 10 * 1024 * 1024) { Flash::error('Photo max 10 MB.'); return false; }
-        $mime = mime_content_type($file['tmp_name']);
-        if (!in_array($mime, ['image/jpeg','image/png','image/webp'], true)) {
-            Flash::error('Camera must be JPG/PNG/WEBP.'); return false;
+        if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $file['size'] > 10 * 1024 * 1024) {
+            Flash::error('File is too big (max 10 MB).'); return false;
         }
+        if ($file['error'] !== UPLOAD_ERR_OK) { Flash::error('Upload failed. Please try again.'); return false; }
 
-        // If Imagick is not available (e.g., InfinityFree), save as image instead
-        if (!class_exists('Imagick')) {
-            $uploadDir = dirname(__DIR__, 2) . '/public/uploads/receipts';
-            if (!is_dir($uploadDir)) mkdir($uploadDir, 0775, true);
-            $ext = $mime === 'image/png' ? 'png' : ($mime === 'image/webp' ? 'webp' : 'jpg');
-            $name = 'exp_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-            if (!move_uploaded_file($file['tmp_name'], $uploadDir . '/' . $name)) {
-                Flash::error('Save failed.'); return false;
-            }
-            if ($existingPath) $this->deleteFile($existingPath);
-            return 'receipts/' . $name;
+        $mime = mime_content_type($file['tmp_name']);
+        if ($mime === 'application/pdf') {
+            if ($file['size'] > 4 * 1024 * 1024) { Flash::error('PDF max 4 MB.'); return false; }
+            $data = file_get_contents($file['tmp_name']);
+            $outMime = 'application/pdf'; $ext = 'pdf';
+        } elseif (in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            $data = $this->shrinkImage($file['tmp_name'], $mime);
+            if ($data === null) { Flash::error('Could not read that image.'); return false; }
+            $outMime = 'image/jpeg'; $ext = 'jpg';
+        } else {
+            Flash::error('Must be JPG, PNG, WEBP or PDF.'); return false;
         }
 
         try {
-            $pdfPath = $this->imageToPdf($file['tmp_name']);
+            $id = Database::insert(
+                "INSERT INTO expense_files (branch_id, mime, file_name, file_data) VALUES (?, ?, ?, ?)",
+                [auth_branch(), $outMime, 'receipt_' . date('Ymd_His') . '.' . $ext, $data]
+            );
         } catch (\Throwable $e) {
-            Flash::error('Could not convert: ' . $e->getMessage()); return false;
+            error_log('Receipt save failed: ' . $e->getMessage());
+            Flash::error('Could not save the receipt. Please try again.');
+            return false;
         }
         if ($existingPath) $this->deleteFile($existingPath);
-        return $pdfPath;
+        return 'db:' . $id;
     }
 
-    private function processFile(array $file, ?string $existingPath): string|false
+    /** Re-encode a photo as a smaller JPEG (max 1600px), keeping phone rotation right. */
+    private function shrinkImage(string $path, string $mime): ?string
     {
-        if ($file['error'] !== UPLOAD_ERR_OK) { Flash::error('Upload failed.'); return false; }
-        if ($file['size'] > 5 * 1024 * 1024) { Flash::error('File max 5 MB.'); return false; }
-        $mime = mime_content_type($file['tmp_name']);
-        $allowed = ['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','application/pdf'=>'pdf'];
-        if (!isset($allowed[$mime])) { Flash::error('Must be JPG/PNG/WEBP/PDF.'); return false; }
-        $ext = $allowed[$mime];
-        $name = 'exp_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-        $uploadDir = dirname(__DIR__, 2) . '/public/uploads/receipts';
-        if (!is_dir($uploadDir)) mkdir($uploadDir, 0775, true);
-        $target = $uploadDir . '/' . $name;
-        if (!move_uploaded_file($file['tmp_name'], $target)) { Flash::error('Save failed.'); return false; }
-        if ($existingPath) $this->deleteFile($existingPath);
-        return 'receipts/' . $name;
+        @ini_set('memory_limit', '256M');
+        $raw = @file_get_contents($path);
+        $img = $raw === false ? false : @imagecreatefromstring($raw);
+        if (!$img) return null;
+
+        if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
+            $exif  = @exif_read_data($path);
+            $angle = [3 => 180, 6 => -90, 8 => 90][(int)($exif['Orientation'] ?? 1)] ?? 0;
+            if ($angle) { $rot = imagerotate($img, $angle, 0); if ($rot) $img = $rot; }
+        }
+
+        $w = imagesx($img); $h = imagesy($img);
+        $scale = min(1.0, 1600 / max($w, $h));
+        $nw = max(1, (int)round($w * $scale)); $nh = max(1, (int)round($h * $scale));
+        $out = imagecreatetruecolor($nw, $nh);
+        imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));   // white behind transparent PNGs
+        imagecopyresampled($out, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+
+        ob_start();
+        imagejpeg($out, null, 82);
+        $jpeg = ob_get_clean();
+        return ($jpeg !== false && $jpeg !== '') ? $jpeg : null;
     }
 
-    private function imageToPdf(string $tmpImagePath): string
+    private function deleteFile(string $path): void
     {
-        if (!class_exists('Imagick')) throw new \RuntimeException('Imagick missing.');
-        $uploadDir = dirname(__DIR__, 2) . '/public/uploads/receipts';
-        if (!is_dir($uploadDir)) mkdir($uploadDir, 0775, true);
-        $basename = 'exp_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.pdf';
-        $target = $uploadDir . '/' . $basename;
-        $im = new \Imagick();
-        $im->setBackgroundColor('white');
-        $im->readImage($tmpImagePath);
-        $im->setImageOrientation(\Imagick::ORIENTATION_TOPLEFT);
-        $im->autoOrientImage();
-        $im->setImageFormat('jpeg');
-        $im->setImageCompressionQuality(85);
-        $im->resizeImage(595, 0, \Imagick::FILTER_LANCZOS, 1);
-        if ($im->getImageHeight() > 842) $im->resizeImage(0, 842, \Imagick::FILTER_LANCZOS, 1);
-        $im->setImageFormat('pdf');
-        $im->setImageCompression(\Imagick::COMPRESSION_JPEG);
-        $im->setImageCompressionQuality(85);
-        $im->writeImage($target);
-        $im->clear(); $im->destroy();
-        return 'receipts/' . $basename;
-    }
-
-    private function deleteFile(string $relativePath): void
-    {
-        $full = dirname(__DIR__, 2) . '/public/uploads/' . $relativePath;
+        if (str_starts_with($path, 'db:')) {
+            Database::execute("DELETE FROM expense_files WHERE file_id = ? AND branch_id = ?", [(int)substr($path, 3), auth_branch()]);
+            return;
+        }
+        $full = dirname(__DIR__, 2) . '/public/uploads/' . $path;
         if (is_file($full)) @unlink($full);
+    }
+
+    // ---------- GET /files/receipt/{id} ----------
+    public function receiptFile(int $id): void
+    {
+        if (!Auth::check()) { http_response_code(401); echo 'Please log in.'; return; }
+        $row = Database::first(
+            "SELECT mime, file_name, file_data FROM expense_files WHERE file_id = ? AND branch_id = ?",
+            [$id, auth_branch()]
+        );
+        if (!$row) { http_response_code(404); echo 'Receipt not found.'; return; }
+        header('Content-Type: ' . $row['mime']);
+        header('Content-Length: ' . strlen($row['file_data']));
+        header('Content-Disposition: inline; filename="' . preg_replace('/[^A-Za-z0-9._-]/', '_', $row['file_name']) . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=86400');
+        echo $row['file_data'];
     }
 }

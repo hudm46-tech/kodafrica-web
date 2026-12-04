@@ -91,6 +91,8 @@ $router->get('/reports',                [\App\Controllers\ReportController::clas
 $router->get('/reports/sales',          [\App\Controllers\ReportController::class, 'sales']);
 $router->get('/reports/profit',         [\App\Controllers\ReportController::class, 'profit']);
 $router->get('/reports/expenses',       [\App\Controllers\ReportController::class, 'expenses']);
+$router->get('/reports/expenses/receipts',[\App\Controllers\ReportController::class, 'expenseReceipts']);
+$router->get('/files/receipt/{id}',      [\App\Controllers\ExpenseController::class, 'receiptFile']);
 $router->get('/reports/top-products',   [\App\Controllers\ReportController::class, 'topProducts']);
 $router->get('/reports/staff-costs',    [\App\Controllers\ReportController::class, 'staffCosts']);
 $router->get('/reports/pl',             [\App\Controllers\ReportController::class, 'profitAndLoss']);

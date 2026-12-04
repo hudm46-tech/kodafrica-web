@@ -8,6 +8,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  /* Shared buttons (class "btn" had no styles before) */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; transition: filter .15s, transform .1s; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, var(--cyan), #0096C7); border-color: transparent; color: #fff; }
+
   :root {
     --bg:#0A1929; --card:#112240; --card-2:#162B4E;
     --cyan:#00B4D8; --blue:#0077B6; --light-blue:#90E0EF;

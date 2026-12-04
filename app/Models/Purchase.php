@@ -22,6 +22,17 @@ final class Purchase extends BaseModel
         return Database::select($sql, $params);
     }
 
+    /** Total cost and count of (non-voided) purchases between two dates (YYYY-MM-DD). */
+    public static function totalBetween(int $branchId, string $from, string $to): array
+    {
+        $row = Database::first(
+            "SELECT COALESCE(SUM(total_cost), 0) AS total, COUNT(*) AS cnt FROM purchases
+             WHERE branch_id = ? AND status = 'ACTIVE' AND purchase_date BETWEEN ? AND ?",
+            [$branchId, $from, $to]
+        );
+        return ['total' => (float)($row['total'] ?? 0), 'count' => (int)($row['cnt'] ?? 0)];
+    }
+
     public static function suppliers(int $branchId): array
     {
         return array_column(Database::select(
