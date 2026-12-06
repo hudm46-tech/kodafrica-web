@@ -8,7 +8,7 @@
         <a href="<?= url('/branches/create') ?>" class="btn btn-primary" style="display:inline-flex;width:auto;padding:12px 24px">Add Branch</a>
     </div>
 <?php else: ?>
-    <div class="card" style="padding:0;overflow:hidden">
+    <div class="card card-flush" style="padding:0;overflow:hidden">
         <?php foreach ($branches as $i => $b):
             $isActive = (int)$b['is_active'] === 1;
             $isCurrent = (int)$b['branch_id'] === $currentBranch;

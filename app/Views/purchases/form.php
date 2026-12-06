@@ -1,6 +1,6 @@
 <?php
 $lbl = 'display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px';
-$inp = 'width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px';
+$inp = 'width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px';
 $val = fn(string $k, $fallback = '') => old($k, $fallback);
 ?>
 <form method="post" action="<?= url('/products/' . (int)$product['product_id'] . '/purchase') ?>" class="card" id="purchaseForm">
@@ -59,7 +59,7 @@ $val = fn(string $k, $fallback = '') => old($k, $fallback);
     </div>
 
     <div style="display:flex;gap:10px">
-        <a href="<?= url('/products') ?>" style="flex:1;text-align:center;padding:13px;border-radius:11px;background:rgba(255,255,255,.05);color:var(--text);text-decoration:none;font-weight:700">Cancel</a>
+        <a href="<?= url('/products') ?>" style="flex:1;text-align:center;padding:13px;border-radius:11px;background:var(--surface);color:var(--text);text-decoration:none;font-weight:700">Cancel</a>
         <button type="submit" id="saveBtn" style="flex:2;padding:13px;border-radius:11px;background:linear-gradient(135deg,var(--green),#00897B);color:#fff;border:none;font-weight:800;cursor:pointer;font-family:inherit;font-size:14px">Save purchase</button>
     </div>
 </form>

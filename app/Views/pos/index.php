@@ -35,7 +35,7 @@ $cartItem = function (array $c): void {
 @media (max-width: 899px) { .desktop-cart { display: none !important; } }
 
 .pos-search { display: flex; gap: 8px; margin-bottom: 14px; }
-.pos-search input { flex: 1; padding: 12px 14px; background: #0A1929; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; color: #fff; font-family: inherit; font-size: 14px; }
+.pos-search input { flex: 1; padding: 12px 14px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; color:var(--text); font-family: inherit; font-size: 14px; }
 .pos-search button { padding: 12px 20px; border-radius: 12px; background: var(--cyan); color: #fff; border: none; font-weight: 700; cursor: pointer; }
 
 .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -67,7 +67,7 @@ $cartItem = function (array $c): void {
 .pos-btn:active { transform: scale(.98); }
 .pos-btn:disabled { opacity: .45; cursor: not-allowed; }
 .pos-btn-primary { background: linear-gradient(135deg, var(--green), #00897B); color: #fff; box-shadow: 0 6px 16px rgba(0,200,83,.22); }
-.pos-btn-ghost { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); color: var(--text); }
+.pos-btn-ghost { background: var(--surface); border-color: var(--border); color: var(--text); }
 .pos-btn-warn { background: rgba(255,145,0,.12); border-color: rgba(255,145,0,.35); color: var(--orange); }
 .disc-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 .disc-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(0,180,216,.35); background: rgba(0,180,216,.1); color: var(--cyan); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
@@ -76,15 +76,15 @@ $cartItem = function (array $c): void {
 .was { color: var(--muted); opacity: .8; }
 .disc-chip { display: inline-block; padding: 2px 7px; border-radius: 6px; background: rgba(255,145,0,.15); color: var(--orange); font-size: 10px; font-weight: 800; }
 .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
-.chip { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.chip { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .chip:active, .chip.active { border-color: var(--cyan); background: rgba(0,180,216,.15); color: var(--cyan); }
-.seg { display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); }
+.seg { display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
 .seg button { padding: 10px 14px; background: transparent; border: none; color: var(--muted); font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
 .seg button.active { background: rgba(0,180,216,.2); color: var(--cyan); }
-.co-sum { background: rgba(255,255,255,.04); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
+.co-sum { background: var(--surface); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
 .co-sum .r { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding: 3px 0; }
 .co-sum .r b { color: var(--text); }
-.co-sum .r.t { border-top: 1px solid rgba(255,255,255,.1); margin-top: 6px; padding-top: 10px; font-size: 15px; color: var(--text); font-weight: 800; }
+.co-sum .r.t { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 10px; font-size: 15px; color: var(--text); font-weight: 800; }
 .co-sum .r.t b { color: var(--green); font-size: 18px; }
 .qty-btn { width: 26px; height: 26px; border-radius: 7px; border: none; cursor: pointer; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; }
 .qty-btn.minus { background: rgba(255,23,68,.15); color: var(--red); }
@@ -102,13 +102,14 @@ $cartItem = function (array $c): void {
 
 .mobile-cart-bar {
     position: fixed; bottom: 0; left: 0; right: 0;
-    background: var(--card); border-top: 1px solid var(--divider);
-    padding: 12px 16px; z-index: 90;
+    background: var(--card-2); border-top: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 90;
     display: flex; align-items: center; gap: 12px;
-    box-shadow: 0 -8px 24px rgba(0,0,0,.4);
-    transition: transform .2s ease;
+    box-shadow: 0 -10px 30px rgba(0,0,0,.18);
+    transition: transform .25s ease;
 }
-.mobile-cart-bar.hidden { transform: translateY(100%); }
+.mobile-cart-bar.hidden { transform: translateY(115%); box-shadow: none; pointer-events: none; }
 .mobile-cart-bar .cart-icon-wrap { position: relative; width: 44px; height: 44px; border-radius: 12px; background: rgba(0,180,216,.15); color: var(--cyan); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .mobile-cart-bar .cart-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 6px; background: var(--red); color: #fff; border-radius: 10px; font-size: 11px; font-weight: 800; display: none; align-items: center; justify-content: center; border: 2px solid var(--card); }
 .mobile-cart-bar .cart-badge.show { display: flex; }
@@ -124,7 +125,7 @@ $cartItem = function (array $c): void {
 .mobile-cart-sheet .sheet { position: absolute; bottom: 0; left: 0; right: 0; background: var(--card); border-radius: 20px 20px 0 0; max-height: 85vh; display: flex; flex-direction: column; animation: slideUp .25s ease; }
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-.mobile-cart-sheet .sheet-handle { width: 44px; height: 4px; background: rgba(255,255,255,.2); border-radius: 2px; margin: 10px auto 0; }
+.mobile-cart-sheet .sheet-handle { width: 44px; height: 4px; background: var(--surface-2); border-radius: 2px; margin: 10px auto 0; }
 .mobile-cart-sheet .sheet-head { padding: 14px 20px; border-bottom: 1px solid var(--divider); display: flex; align-items: center; gap: 12px; }
 .mobile-cart-sheet .sheet-body { flex: 1; overflow-y: auto; min-height: 100px; }
 .mobile-cart-sheet .sheet-foot { padding: 16px 20px 20px; border-top: 1px solid var(--divider); }
@@ -136,7 +137,7 @@ $cartItem = function (array $c): void {
 .modal-content { background: var(--card); border-radius: 20px 20px 0 0; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; padding: 24px; }
 @media (min-width: 700px) { .modal-content { border-radius: 20px; } }
 .payment-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 20px; }
-.payment-btn { padding: 14px; background: #0A1929; border: 2px solid rgba(255,255,255,.08); border-radius: 12px; color: var(--text); cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13px; text-align: left; transition: border-color .12s; }
+.payment-btn { padding: 14px; background: var(--input-bg); border: 2px solid var(--border); border-radius: 12px; color: var(--text); cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13px; text-align: left; transition: border-color .12s; }
 .payment-btn:hover { border-color: rgba(0,180,216,.3); }
 .payment-btn.selected { border-color: var(--cyan); background: rgba(0,180,216,.08); }
 
@@ -165,7 +166,7 @@ $cartItem = function (array $c): void {
 .qty-step-btn:disabled { opacity: .3; cursor: not-allowed; }
 .qty-input-big {
     width: 100%; height: 64px; text-align: center;
-    background: #0A1929; border: 2px solid rgba(255,255,255,.1);
+    background: var(--input-bg); border: 2px solid var(--border);
     border-radius: 16px; color: #fff;
     font-size: 24px; font-weight: 800;
     font-family: inherit;
@@ -177,7 +178,7 @@ $cartItem = function (array $c): void {
 }
 .quick-qty-btn {
     padding: 10px; border-radius: 8px;
-    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+    background: var(--surface); border: 1px solid var(--border);
     color: var(--text); font-weight: 700; font-size: 13px;
     cursor: pointer; font-family: inherit;
     transition: background .12s;
@@ -310,7 +311,7 @@ $cartItem = function (array $c): void {
                     <span id="qtyModalPrice">TZS 0</span> · <span id="qtyModalStock">0 PCS</span> available
                 </div>
             </div>
-            <button type="button" onclick="closeQuantityModal()" style="width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.05);border:none;color:var(--muted);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center">×</button>
+            <button type="button" onclick="closeQuantityModal()" style="width:32px;height:32px;border-radius:8px;background:var(--surface);border:none;color:var(--muted);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center">×</button>
         </div>
 
         <div class="qty-display-big" id="qtyBigDisplay">1</div>
@@ -337,7 +338,7 @@ $cartItem = function (array $c): void {
         </div>
 
         <div style="display:flex;gap:10px;margin-top:20px">
-            <button type="button" onclick="closeQuantityModal()" class="btn" style="flex:1;background:rgba(255,255,255,.05);color:var(--text)">Cancel</button>
+            <button type="button" onclick="closeQuantityModal()" class="btn" style="flex:1;background:var(--surface);color:var(--text)">Cancel</button>
             <button type="button" onclick="confirmAddToCart()" class="btn btn-primary" style="flex:2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="M12 5v14M5 12h14"/></svg>
                 Add to Cart
@@ -367,7 +368,7 @@ $cartItem = function (array $c): void {
                     <button type="button" data-mode="percent" onclick="setDiscMode('percent')">%</button>
                 </div>
                 <input type="number" name="discount_value" id="discountValueInput" min="0" step="0.01" inputmode="decimal" placeholder="0" oninput="updateCheckoutTotals()"
-                       style="flex:1;min-width:0;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#fff;font-family:inherit;font-size:16px;font-weight:700">
+                       style="flex:1;min-width:0;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:16px;font-weight:700">
             </div>
             <div class="chip-row" style="margin-top:10px">
                 <button type="button" class="chip" onclick="coChip(5)">5%</button>
@@ -388,18 +389,18 @@ $cartItem = function (array $c): void {
             <div id="nonCashFields" style="display:none">
                 <div style="margin-bottom:14px">
                     <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">Transaction Reference</label>
-                    <input type="text" name="payment_reference" placeholder="e.g., M-Pesa code" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px">
+                    <input type="text" name="payment_reference" placeholder="e.g., M-Pesa code" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px">
                 </div>
             </div>
 
             <div id="creditFields" style="display:none">
                 <div style="margin-bottom:14px">
                     <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">Customer Name *</label>
-                    <input type="text" name="customer_name" placeholder="Full name" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px">
+                    <input type="text" name="customer_name" placeholder="Full name" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px">
                 </div>
                 <div style="margin-bottom:14px">
                     <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">Customer Phone</label>
-                    <input type="tel" name="customer_phone" placeholder="07XX XXX XXX" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px">
+                    <input type="tel" name="customer_phone" placeholder="07XX XXX XXX" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px">
                 </div>
             </div>
 
@@ -428,7 +429,7 @@ $cartItem = function (array $c): void {
         </div>
         <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin:14px 0 8px">Price per unit after discount (TZS)</label>
         <input type="number" id="priceInput" min="0" step="0.01" inputmode="decimal" oninput="onPriceInput()"
-               style="width:100%;padding:14px;background:#0A1929;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-family:inherit;font-size:22px;font-weight:800">
+               style="width:100%;padding:14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:22px;font-weight:800">
         <div id="priceModalInfo" style="font-size:12px;color:var(--muted);margin-top:10px;min-height:18px"></div>
         <div id="priceModalError" style="font-size:12px;color:var(--red);margin-top:4px;min-height:16px;font-weight:600"></div>
         <div style="display:flex;gap:10px;margin-top:14px">

@@ -6,8 +6,8 @@
     <div class="mini">
         <div class="mini-label">VIEW</div>
         <div style="display:flex;gap:6px;margin-top:8px">
-            <a href="<?= url('/employees') ?>" style="padding:6px 12px;border-radius:7px;font-size:12px;text-decoration:none;font-weight:600;<?= !$showInactive ? 'background:var(--cyan);color:#fff' : 'background:rgba(255,255,255,.05);color:var(--text)' ?>">Active</a>
-            <a href="<?= url('/employees?inactive=1') ?>" style="padding:6px 12px;border-radius:7px;font-size:12px;text-decoration:none;font-weight:600;<?= $showInactive ? 'background:var(--cyan);color:#fff' : 'background:rgba(255,255,255,.05);color:var(--text)' ?>">All</a>
+            <a href="<?= url('/employees') ?>" style="padding:6px 12px;border-radius:7px;font-size:12px;text-decoration:none;font-weight:600;<?= !$showInactive ? 'background:var(--cyan);color:#fff' : 'background:var(--surface);color:var(--text)' ?>">Active</a>
+            <a href="<?= url('/employees?inactive=1') ?>" style="padding:6px 12px;border-radius:7px;font-size:12px;text-decoration:none;font-weight:600;<?= $showInactive ? 'background:var(--cyan);color:#fff' : 'background:var(--surface);color:var(--text)' ?>">All</a>
         </div>
     </div>
 </div>
@@ -22,7 +22,7 @@
     <?php endif; ?>
 </div>
 <?php else: ?>
-<div class="card" style="padding:0;overflow:hidden">
+<div class="card card-flush" style="padding:0;overflow:hidden">
     <?php foreach ($employees as $i => $e):
         $initial = strtoupper(substr($e['full_name'], 0, 1));
         $roleColor = $e['role'] === 'ADMIN' ? 'var(--red)' : ($e['role'] === 'MANAGER' ? 'var(--orange)' : 'var(--cyan)');

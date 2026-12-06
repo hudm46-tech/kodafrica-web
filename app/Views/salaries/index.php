@@ -2,7 +2,7 @@
     <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Month</label>
-            <select name="month" style="width:100%;padding:10px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <select name="month" style="width:100%;padding:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
                 <?php foreach ($months as $m): ?>
                     <option value="<?= e($m) ?>" <?= $month === $m ? 'selected' : '' ?>><?= e($m) ?></option>
                 <?php endforeach; ?>
@@ -10,7 +10,7 @@
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Year</label>
-            <input type="number" name="year" value="<?= $year ?>" min="2020" max="2100" style="width:100%;padding:10px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="number" name="year" value="<?= $year ?>" min="2020" max="2100" style="width:100%;padding:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
         <button type="submit" class="btn btn-primary" style="padding:10px 18px;font-size:13px">Apply</button>
     </div>
@@ -33,7 +33,7 @@
     <a href="<?= url('/salaries/create') ?>" class="btn btn-primary" style="display:inline-flex;width:auto;padding:12px 24px">Record Payment</a>
 </div>
 <?php else: ?>
-<div class="card" style="padding:0;overflow:hidden">
+<div class="card card-flush" style="padding:0;overflow:hidden">
     <?php foreach ($payments as $i => $p): ?>
         <div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:14px 16px;<?= $i > 0 ? 'border-top:1px solid var(--divider)' : '' ?>">
             <div style="width:40px;height:40px;border-radius:10px;background:rgba(0,200,83,.15);color:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0">

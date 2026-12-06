@@ -3,15 +3,15 @@
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end">
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">From</label>
-            <input type="date" name="from" value="<?= e($from) ?>" style="width:100%;padding:10px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px">
+            <input type="date" name="from" value="<?= e($from) ?>" style="width:100%;padding:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">To</label>
-            <input type="date" name="to" value="<?= e($to) ?>" style="width:100%;padding:10px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px">
+            <input type="date" name="to" value="<?= e($to) ?>" style="width:100%;padding:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Group</label>
-            <select name="group" style="width:100%;padding:10px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px">
+            <select name="group" style="width:100%;padding:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px">
                 <option value="">All groups</option>
                 <?php foreach ($categoryGroups as $g => $_): ?>
                     <option value="<?= e($g) ?>" <?= $activeGroup === $g ? 'selected' : '' ?>><?= e(ucfirst(strtolower($g))) ?></option>
@@ -69,7 +69,7 @@
 
 <?php if ($activeEfd): ?>
 <div style="margin-bottom:12px;text-align:center">
-    <a href="<?= url('/expenses?from=' . urlencode($from) . '&to=' . urlencode($to)) ?>" style="display:inline-block;padding:8px 16px;background:rgba(255,255,255,.05);border-radius:8px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:600">✕ Clear EFD filter</a>
+    <a href="<?= url('/expenses?from=' . urlencode($from) . '&to=' . urlencode($to)) ?>" style="display:inline-block;padding:8px 16px;background:var(--surface);border-radius:8px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:600">✕ Clear EFD filter</a>
 </div>
 <?php endif; ?>
 
@@ -87,7 +87,7 @@
     <a href="<?= url('/expenses/create') ?>" class="btn btn-primary" style="display:inline-flex;width:auto;padding:12px 24px">Record Expense</a>
 </div>
 <?php else: ?>
-<div class="card" style="padding:0;overflow:hidden">
+<div class="card card-flush" style="padding:0;overflow:hidden">
     <?php foreach ($expenses as $i => $e): ?>
         <?php $hasReceipt = !empty($e['receipt_image_path']); ?>
         <div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:14px 16px;<?= $i > 0 ? 'border-top:1px solid var(--divider)' : '' ?>">

@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="theme-color" content="#050D1C">
+<script>(function(){try{var t=localStorage.getItem('kf-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($pageTitle ?? 'Kodafirca POS') ?></title>
@@ -93,8 +96,14 @@
   .flash.info    { background: rgba(0,180,216,.15); color: #6ED7F5; border: 1px solid rgba(0,180,216,.3); }
   .flash.warning { background: rgba(255,145,0,.15); color: #FFB061; border: 1px solid rgba(255,145,0,.3); }
 </style>
+<link rel="stylesheet" href="<?= url('/assets/css/kf-glass.css') ?>?v=1">
+<script src="<?= url('/assets/js/kf-ui.js') ?>?v=1" defer></script>
 </head>
 <body>
+<button type="button" class="theme-toggle theme-toggle-float" data-kf-theme-toggle aria-label="Switch light / dark theme" title="Light / dark">
+                <svg class="moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                <svg class="sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </button>
 <div class="auth-page">
     <div class="auth-card">
         <div class="auth-head">

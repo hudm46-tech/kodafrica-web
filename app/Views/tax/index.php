@@ -31,7 +31,7 @@ $entityLabel = ($settings['entity_type'] ?? '') === 'LIMITED_COMPANY' ? 'Limited
     <a href="<?= url('/tax/generate') ?>" class="btn btn-primary" style="display:inline-flex;width:auto;padding:12px 24px">Generate Report</a>
 </div>
 <?php else: ?>
-<div class="card" style="padding:0;overflow:hidden">
+<div class="card card-flush" style="padding:0;overflow:hidden">
     <?php foreach ($history as $i => $r): ?>
         <div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:14px 16px;<?= $i > 0 ? 'border-top:1px solid var(--divider)' : '' ?>">
             <div style="width:40px;height:40px;border-radius:10px;background:rgba(255,193,7,.15);color:var(--amber);display:flex;align-items:center;justify-content:center;flex-shrink:0">

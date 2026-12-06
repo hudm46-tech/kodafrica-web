@@ -3,15 +3,15 @@
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:10px;align-items:end">
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">From</label>
-            <input type="date" name="from" value="<?= e($from) ?>" style="width:100%;padding:10px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px">
+            <input type="date" name="from" value="<?= e($from) ?>" style="width:100%;padding:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">To</label>
-            <input type="date" name="to" value="<?= e($to) ?>" style="width:100%;padding:10px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px">
+            <input type="date" name="to" value="<?= e($to) ?>" style="width:100%;padding:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Payment</label>
-            <select name="method" style="width:100%;padding:10px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px">
+            <select name="method" style="width:100%;padding:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px">
                 <option value="">All</option>
                 <?php foreach ($paymentMethods as $k => $v): ?>
                     <option value="<?= e($k) ?>" <?= $method === $k ? 'selected' : '' ?>><?= e($v) ?></option>
@@ -20,7 +20,7 @@
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Cashier</label>
-            <select name="cashier" style="width:100%;padding:10px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px">
+            <select name="cashier" style="width:100%;padding:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px">
                 <option value="">All</option>
                 <?php foreach ($cashiers as $c): ?>
                     <option value="<?= (int)$c['employee_id'] ?>" <?= $cashier === (int)$c['employee_id'] ? 'selected' : '' ?>><?= e($c['full_name']) ?></option>
@@ -54,7 +54,7 @@
 <!-- Unpaid credits -->
 <?php if (!empty($unpaidCredits)): ?>
 <div class="section-title" style="color:var(--orange)">Unpaid Credits — <?= money($creditTotal) ?></div>
-<div class="card" style="padding:0;overflow:hidden;margin-bottom:20px">
+<div class="card card-flush" style="padding:0;overflow:hidden;margin-bottom:20px">
     <?php foreach ($unpaidCredits as $i => $c): ?>
         <div style="display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:14px 16px;<?= $i > 0 ? 'border-top:1px solid var(--divider)' : '' ?>">
             <div style="min-width:0">
@@ -93,7 +93,7 @@
     <a href="<?= url('/pos') ?>" class="btn btn-primary" style="display:inline-flex;width:auto;padding:12px 24px">Go to POS</a>
 </div>
 <?php else: ?>
-<div class="card" style="padding:0;overflow:hidden">
+<div class="card card-flush" style="padding:0;overflow:hidden">
     <?php foreach ($groups as $i => $g): ?>
         <div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:14px 16px;<?= $i > 0 ? 'border-top:1px solid var(--divider)' : '' ?>">
             <div style="width:40px;height:40px;border-radius:10px;background:rgba(0,180,216,.15);color:var(--cyan);display:flex;align-items:center;justify-content:center;flex-shrink:0">

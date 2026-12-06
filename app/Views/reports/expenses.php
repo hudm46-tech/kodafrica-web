@@ -3,24 +3,24 @@ $q = '?from=' . urlencode($from) . '&to=' . urlencode($to);
 $tab = fn(string $v) => url('/reports/expenses') . $q . '&view=' . $v;
 $receiptsUrl = fn(string $cat = '') => url('/reports/expenses/receipts') . $q . '&view=' . $view . ($cat !== '' ? '&category=' . urlencode($cat) : '');
 $lbl = 'display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px';
-$inp = 'width:100%;padding:10px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px';
+$inp = 'width:100%;padding:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px';
 $viewName = $view === 'efd' ? 'EFD receipts only (+ Umeme, Maji, Leseni, Taka)' : 'All expenses (with and without receipt)';
 ?>
 <style>
 .rp .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; text-decoration: none; margin-right: 4px; }
 .rp .chip.ok   { background: rgba(0,200,83,.15);  color: var(--green); }
 .rp .chip.warn { background: rgba(255,145,0,.16); color: var(--orange); }
-.rp .chip.mute { background: rgba(255,255,255,.07); color: var(--muted); }
+.rp .chip.mute { background: var(--surface); color: var(--muted); }
 .rp .chip.file { background: rgba(0,180,216,.15); color: var(--cyan); }
 .rp .chip.bad  { background: rgba(255,23,68,.15); color: var(--red); }
 .rp .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-.rp .tabs a { padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none; background: rgba(255,255,255,.05); color: var(--muted); }
+.rp .tabs a { padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none; background: var(--surface); color: var(--muted); }
 .rp .tabs a.on { background: rgba(0,180,216,.18); color: var(--cyan); }
 .rp .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
 .rp .sum .card { padding: 12px 14px; }
 .rp .sum .k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
 .rp .sum .v { font-size: 16px; font-weight: 800; margin-top: 4px; }
-.rp .row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid rgba(255,255,255,.06); }
+.rp .row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--border); }
 .rp .printonly { display: none; }
 @media (max-width: 560px) { .rp .sum { grid-template-columns: 1fr; } }
 @media print {
@@ -83,8 +83,8 @@ $viewName = $view === 'efd' ? 'EFD receipts only (+ Umeme, Maji, Leseni, Taka)' 
     <?php endif; ?>
 
     <?php foreach ($groups as $g): $withReceipts = count(array_filter($g['rows'], fn($r) => in_array($r['rc_kind'], ['image', 'pdf'], true))); ?>
-    <div class="card" style="margin-bottom:12px;padding:0;overflow:hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.04)">
+    <div class="card card-flush" style="margin-bottom:12px;padding:0;overflow:hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:var(--surface)">
             <div style="min-width:0">
                 <div style="font-weight:800;font-size:14px"><?= e($g['label']) ?>
                     <?php if ($g['swahili']): ?><span class="chip mute" style="margin-left:6px"><?= e($g['swahili']) ?></span><?php endif; ?>

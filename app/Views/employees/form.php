@@ -22,17 +22,17 @@ $isActive       = $isEdit ? (int)$employee['is_active'] === 1 : true;
 
     <div style="margin-bottom:18px">
         <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">Full Name *</label>
-        <input type="text" name="full_name" value="<?= e($currentName) ?>" placeholder="John Mwangi" required autofocus style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px">
+        <input type="text" name="full_name" value="<?= e($currentName) ?>" placeholder="John Mwangi" required autofocus style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px">
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">Phone (Login) *</label>
-            <input type="tel" name="phone_number" value="<?= e($currentPhone) ?>" placeholder="0712345678" required style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px">
+            <input type="tel" name="phone_number" value="<?= e($currentPhone) ?>" placeholder="0712345678" required style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">Email (optional)</label>
-            <input type="email" name="email" value="<?= e($currentEmail) ?>" placeholder="email@example.com" style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px">
+            <input type="email" name="email" value="<?= e($currentEmail) ?>" placeholder="email@example.com" style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px">
         </div>
     </div>
 
@@ -40,13 +40,13 @@ $isActive       = $isEdit ? (int)$employee['is_active'] === 1 : true;
         <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">
             <?= $isEdit ? 'New Password (leave blank to keep current)' : 'Password *' ?>
         </label>
-        <input type="password" name="password" placeholder="<?= $isEdit ? 'Leave blank to keep current' : 'Min 6 characters' ?>" <?= $isEdit ? '' : 'required' ?> style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px">
+        <input type="password" name="password" placeholder="<?= $isEdit ? 'Leave blank to keep current' : 'Min 6 characters' ?>" <?= $isEdit ? '' : 'required' ?> style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px">
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">Role *</label>
-            <select name="role" required style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px">
+            <select name="role" required style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px">
                 <?php foreach ($roles as $key => $label): ?>
                     <option value="<?= e($key) ?>" <?= $currentRole === $key ? 'selected' : '' ?>><?= e($label) ?></option>
                 <?php endforeach; ?>
@@ -54,7 +54,7 @@ $isActive       = $isEdit ? (int)$employee['is_active'] === 1 : true;
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">Employment</label>
-            <select name="employment_type" style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px">
+            <select name="employment_type" style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px">
                 <option value="PERMANENT" <?= $currentType === 'PERMANENT' ? 'selected' : '' ?>>Permanent</option>
                 <option value="CASUAL" <?= $currentType === 'CASUAL' ? 'selected' : '' ?>>Casual (Posho)</option>
             </select>
@@ -64,32 +64,32 @@ $isActive       = $isEdit ? (int)$employee['is_active'] === 1 : true;
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">Monthly Salary (TZS)</label>
-            <input type="number" name="monthly_salary" value="<?= e($currentSalary) ?>" placeholder="0" min="0" step="1000" style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px">
+            <input type="number" name="monthly_salary" value="<?= e($currentSalary) ?>" placeholder="0" min="0" step="1000" style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">Daily Rate (TZS)</label>
-            <input type="number" name="daily_rate" value="<?= e($currentRate) ?>" placeholder="0" min="0" step="500" style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px">
+            <input type="number" name="daily_rate" value="<?= e($currentRate) ?>" placeholder="0" min="0" step="500" style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px">
         </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">Hire Date</label>
-            <input type="date" name="hire_date" value="<?= e($currentHire) ?>" style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px">
+            <input type="date" name="hire_date" value="<?= e($currentHire) ?>" style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">NSSF Number</label>
-            <input type="text" name="nssf_number" value="<?= e($currentNssf) ?>" placeholder="Optional" style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px">
+            <input type="text" name="nssf_number" value="<?= e($currentNssf) ?>" placeholder="Optional" style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px">
         </div>
     </div>
 
     <div style="margin-bottom:18px">
         <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:8px">Notes</label>
-        <textarea name="notes" rows="2" placeholder="Any notes…" style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px;resize:vertical"><?= e($currentNotes) ?></textarea>
+        <textarea name="notes" rows="2" placeholder="Any notes…" style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px;resize:vertical"><?= e($currentNotes) ?></textarea>
     </div>
 
     <?php if ($isEdit): ?>
-    <div style="margin-bottom:22px;padding:14px;background:#0A1929;border-radius:12px;display:flex;align-items:center;gap:10px">
+    <div style="margin-bottom:22px;padding:14px;background:var(--input-bg);border-radius:12px;display:flex;align-items:center;gap:10px">
         <input type="checkbox" id="isActive" name="is_active" value="1" <?= $isActive ? 'checked' : '' ?> style="width:18px;height:18px;accent-color:var(--cyan)">
         <label for="isActive" style="font-size:13px;cursor:pointer">Employee is active (can log in)</label>
     </div>
@@ -100,6 +100,6 @@ $isActive       = $isEdit ? (int)$employee['is_active'] === 1 : true;
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
             <?= $isEdit ? 'Update Employee' : 'Save Employee' ?>
         </button>
-        <a href="<?= url('/employees') ?>" class="btn" style="background:rgba(255,255,255,.05);color:var(--text);text-decoration:none;padding:15px 24px">Cancel</a>
+        <a href="<?= url('/employees') ?>" class="btn" style="background:var(--surface);color:var(--text);text-decoration:none;padding:15px 24px">Cancel</a>
     </div>
 </form>

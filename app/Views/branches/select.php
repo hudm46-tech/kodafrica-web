@@ -14,8 +14,8 @@
     gap: 14px;
     align-items: center;
     padding: 16px;
-    background: #0A1929;
-    border: 1px solid rgba(255,255,255,.08);
+    background: var(--input-bg);
+    border: 1px solid var(--border);
     border-radius: 14px;
     cursor: pointer;
     transition: all .15s;

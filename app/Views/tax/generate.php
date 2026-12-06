@@ -8,12 +8,12 @@
 
     <div style="margin-bottom:16px">
         <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:8px">Year *</label>
-        <input type="number" name="year" value="<?= date('Y') ?>" min="2020" max="2100" required style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px">
+        <input type="number" name="year" value="<?= date('Y') ?>" min="2020" max="2100" required style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px">
     </div>
 
     <div style="margin-bottom:20px">
         <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:8px">Period</label>
-        <select name="month" style="width:100%;padding:12px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;font-family:inherit;font-size:14px">
+        <select name="month" style="width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px">
             <option value="0">Full Year</option>
             <?php foreach (['January','February','March','April','May','June','July','August','September','October','November','December'] as $i => $m): ?>
                 <option value="<?= $i + 1 ?>" <?= date('n') === (string)($i + 1) ? 'selected' : '' ?>><?= $m ?></option>
@@ -36,6 +36,6 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
             Generate Report
         </button>
-        <a href="<?= url('/tax') ?>" class="btn" style="background:rgba(255,255,255,.05);color:var(--text);text-decoration:none;padding:15px 24px">Cancel</a>
+        <a href="<?= url('/tax') ?>" class="btn" style="background:var(--surface);color:var(--text);text-decoration:none;padding:15px 24px">Cancel</a>
     </div>
 </form>

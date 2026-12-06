@@ -34,38 +34,38 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Business Name *</label>
-            <input type="text" name="business_name" value="<?= e($business['business_name'] ?? '') ?>" required style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="text" name="business_name" value="<?= e($business['business_name'] ?? '') ?>" required style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Tagline</label>
-            <input type="text" name="business_tagline" value="<?= e($business['business_tagline'] ?? '') ?>" placeholder="Quality Hardware" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="text" name="business_tagline" value="<?= e($business['business_tagline'] ?? '') ?>" placeholder="Quality Hardware" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
     </div>
 
     <div style="margin-bottom:14px">
         <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Address</label>
-        <input type="text" name="business_address" value="<?= e($business['business_address'] ?? '') ?>" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+        <input type="text" name="business_address" value="<?= e($business['business_address'] ?? '') ?>" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Phone</label>
-            <input type="tel" name="business_phone" value="<?= e($business['business_phone'] ?? '') ?>" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="tel" name="business_phone" value="<?= e($business['business_phone'] ?? '') ?>" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Email</label>
-            <input type="email" name="business_email" value="<?= e($business['business_email'] ?? '') ?>" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="email" name="business_email" value="<?= e($business['business_email'] ?? '') ?>" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">TIN</label>
-            <input type="text" name="business_tin" value="<?= e($business['business_tin'] ?? '') ?>" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="text" name="business_tin" value="<?= e($business['business_tin'] ?? '') ?>" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">VRN (VAT)</label>
-            <input type="text" name="business_vrn" value="<?= e($business['business_vrn'] ?? '') ?>" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="text" name="business_vrn" value="<?= e($business['business_vrn'] ?? '') ?>" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
     </div>
 
@@ -76,7 +76,7 @@
 <div class="section-title">Logo</div>
 <div class="card">
     <div style="display:flex;align-items:center;gap:20px;margin-bottom:16px">
-        <div style="width:80px;height:80px;border-radius:16px;background:#0A1929;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;overflow:hidden">
+        <div style="width:80px;height:80px;border-radius:16px;background:var(--input-bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden">
             <?php if ($logo): ?>
                 <img src="<?= url('/uploads/' . $logo) ?>" alt="Logo" style="width:100%;height:100%;object-fit:cover">
             <?php else: ?>
@@ -99,7 +99,7 @@
 
     <div style="margin-bottom:16px">
         <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Entity Type</label>
-        <select name="entity_type" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+        <select name="entity_type" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
             <option value="SOLE_PROPRIETOR" <?= ($tax['entity_type'] ?? '') === 'SOLE_PROPRIETOR' ? 'selected' : '' ?>>Sole Proprietor (Presumptive Tax)</option>
             <option value="LIMITED_COMPANY" <?= ($tax['entity_type'] ?? '') === 'LIMITED_COMPANY' ? 'selected' : '' ?>>Limited Company (Corporate Tax)</option>
         </select>
@@ -108,15 +108,15 @@
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Corporate Rate (%)</label>
-            <input type="number" step="0.1" name="corporate_rate" value="<?= e($tax['corporate_rate'] ?? 30) ?>" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="number" step="0.1" name="corporate_rate" value="<?= e($tax['corporate_rate'] ?? 30) ?>" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">VAT Rate (%)</label>
-            <input type="number" step="0.1" name="vat_rate" value="<?= e($tax['vat_rate'] ?? 18) ?>" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="number" step="0.1" name="vat_rate" value="<?= e($tax['vat_rate'] ?? 18) ?>" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">VAT Threshold (TZS)</label>
-            <input type="number" step="1000000" name="vat_threshold" value="<?= e($tax['vat_registration_threshold'] ?? 100000000) ?>" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="number" step="1000000" name="vat_threshold" value="<?= e($tax['vat_registration_threshold'] ?? 100000000) ?>" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
     </div>
 
@@ -131,16 +131,16 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Current Password</label>
-            <input type="password" name="current_password" required style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="password" name="current_password" required style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
         <div></div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">New Password</label>
-            <input type="password" name="new_password" required minlength="6" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="password" name="new_password" required minlength="6" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:6px">Confirm New</label>
-            <input type="password" name="confirm_password" required minlength="6" style="width:100%;padding:11px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit">
+            <input type="password" name="confirm_password" required minlength="6" style="width:100%;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit">
         </div>
     </div>
 

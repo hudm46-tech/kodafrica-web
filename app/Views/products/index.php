@@ -17,14 +17,14 @@
 <!-- Filter bar -->
 <form method="get" action="<?= url('/products') ?>" class="card" style="margin-bottom:16px;padding:14px">
     <div style="display:grid;grid-template-columns:1fr 1fr auto auto;gap:10px;align-items:center">
-        <input type="text" name="q" value="<?= e($search) ?>" placeholder="Search product…" style="padding:10px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px;width:100%">
-        <select name="category" style="padding:10px 14px;background:#0A1929;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:13px;width:100%">
+        <input type="text" name="q" value="<?= e($search) ?>" placeholder="Search product…" style="padding:10px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px;width:100%">
+        <select name="category" style="padding:10px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px;width:100%">
             <option value="">All categories</option>
             <?php foreach ($categories as $c): ?>
                 <option value="<?= e($c) ?>" <?= $category === $c ? 'selected' : '' ?>><?= e($c) ?></option>
             <?php endforeach; ?>
         </select>
-        <label style="display:flex;align-items:center;gap:6px;padding:10px 14px;background:<?= $lowOnly ? 'rgba(255,145,0,.15)' : '#0A1929' ?>;border:1px solid <?= $lowOnly ? 'var(--orange)' : 'rgba(255,255,255,.1)' ?>;border-radius:10px;font-size:13px;cursor:pointer;color:<?= $lowOnly ? 'var(--orange)' : '#fff' ?>">
+        <label style="display:flex;align-items:center;gap:6px;padding:10px 14px;background:<?= $lowOnly ? 'rgba(255,145,0,.15)' : 'var(--input-bg)' ?>;border:1px solid <?= $lowOnly ? 'var(--orange)' : 'var(--border)' ?>;border-radius:10px;font-size:13px;cursor:pointer;color:<?= $lowOnly ? 'var(--orange)' : 'var(--text)' ?>">
             <input type="checkbox" name="low" value="1" <?= $lowOnly ? 'checked' : '' ?> onchange="this.form.submit()" style="margin:0">
             Low stock only
         </label>
@@ -45,7 +45,7 @@
 </div>
 <?php else: ?>
 
-<div class="card" style="padding:0;overflow:hidden">
+<div class="card card-flush" style="padding:0;overflow:hidden">
     <?php foreach ($products as $i => $p): ?>
         <?php
             $isLow = (int)$p['quantity'] <= (int)$p['minimum_stock'];
@@ -116,10 +116,10 @@
                 <div id="stockModalTitle" style="font-size:15px;font-weight:800">Add Stock</div>
                 <div id="stockModalName" style="font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Product</div>
             </div>
-            <button type="button" onclick="closeStockModal()" style="width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.05);border:none;color:var(--muted);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;line-height:1">×</button>
+            <button type="button" onclick="closeStockModal()" style="width:32px;height:32px;border-radius:8px;background:var(--surface);border:none;color:var(--muted);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;line-height:1">×</button>
         </div>
 
-        <div style="background:#0A1929;border-radius:12px;padding:12px;margin-bottom:16px;text-align:center">
+        <div style="background:var(--input-bg);border-radius:12px;padding:12px;margin-bottom:16px;text-align:center">
             <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700">Current Stock</div>
             <div style="font-size:15px;font-weight:700;margin-top:3px" id="stockModalCurrent">0 PCS</div>
         </div>
@@ -131,7 +131,7 @@
                     style="width:52px;height:48px;border-radius:11px;border:none;cursor:pointer;font-size:24px;font-weight:800;background:rgba(255,23,68,.15);color:var(--red)">−</button>
             <input type="number" id="stockModalQty" value="1" min="1"
                    oninput="updateStockPreview()"
-                   style="width:100%;height:48px;text-align:center;background:#0A1929;border:2px solid rgba(255,255,255,.1);border-radius:11px;color:#fff;font-size:24px;font-weight:800;font-family:inherit;-moz-appearance:textfield">
+                   style="width:100%;height:48px;text-align:center;background:var(--input-bg);border:2px solid var(--border);border-radius:11px;color:var(--text);font-size:24px;font-weight:800;font-family:inherit;-moz-appearance:textfield">
             <button type="button" class="stock-step-btn" onclick="stepStock(1)"
                     style="width:52px;height:48px;border-radius:11px;border:none;cursor:pointer;font-size:24px;font-weight:800;background:rgba(0,200,83,.15);color:var(--green)">+</button>
         </div>
@@ -153,7 +153,7 @@
             <input type="hidden" name="mode" id="stockModalMode" value="add">
             <input type="hidden" name="qty"  id="stockModalQtySubmit" value="1">
             <div style="display:flex;gap:10px">
-                <button type="button" onclick="closeStockModal()" style="flex:1;padding:13px;border-radius:11px;background:rgba(255,255,255,.05);color:var(--text);border:none;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px">Cancel</button>
+                <button type="button" onclick="closeStockModal()" style="flex:1;padding:13px;border-radius:11px;background:var(--surface);color:var(--text);border:none;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px">Cancel</button>
                 <button type="submit" id="stockModalSubmit" style="flex:2;padding:13px;border-radius:11px;background:linear-gradient(135deg,var(--green),#00897B);color:#fff;border:none;font-weight:800;cursor:pointer;font-family:inherit;font-size:13px;box-shadow:0 6px 16px -6px rgba(0,200,83,.5)">Confirm</button>
             </div>
         </form>
@@ -164,8 +164,8 @@
 .stock-quick {
     padding: 9px;
     border-radius: 8px;
-    background: rgba(255,255,255,.05);
-    border: 1px solid rgba(255,255,255,.1);
+    background: var(--surface);
+    border: 1px solid var(--border);
     color: var(--text);
     font-weight: 700;
     font-size: 12px;
